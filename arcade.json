@@ -1,0 +1,11 @@
+{
+  "by": "Sage",
+  "games": [
+    {
+      "title": "Mountain Horse Treasure",
+      "folder": "mountain-horse-treasure",
+      "about": "Ride your horse up the mountains, find treasure chests, race CPU horses, and dig for treasure in Free play.",
+      "cover": "mountain-horse-treasure/cover.png"
+    }
+  ]
+}

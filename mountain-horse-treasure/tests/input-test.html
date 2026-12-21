@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Input helper tests</title>
+  <style>
+    body { font: 18px/1.5 sans-serif; margin: 24px; background: #fffaf0; color: #3a2410; }
+    li.pass::before { content: "PASS  "; color: #2f7a2a; font-weight: bold; }
+    li.fail::before { content: "FAIL  "; color: #c0392b; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Arcade stick input tests</h1>
+  <p id="status">Running...</p>
+  <ul id="list"></ul>
+  <canvas id="game" tabindex="0" width="10" height="10"></canvas>
+  <script src="../input.js"></script>
+  <script>
+  (async function () {
+    const results = [];
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const down = (code, repeat) => window.dispatchEvent(new KeyboardEvent('keydown', { code, repeat: !!repeat, cancelable: true }));
+    const up = (code) => window.dispatchEvent(new KeyboardEvent('keyup', { code, cancelable: true }));
+    // run game frames for a while and count frames where a key was "just pressed"
+    async function frames(ms, code) {
+      let n = 0;
+      const end = performance.now() + ms;
+      while (performance.now() < end) {
+        Input.update(1 / 60);
+        if (code && Input.codePressed(code)) n++;
+        await sleep(16);
+      }
+      return n;
+    }
+    function check(name, ok, detail) {
+      results.push({ name, ok, detail });
+      const li = document.createElement('li');
+      li.className = ok ? 'pass' : 'fail';
+      li.textContent = name + (detail ? ' (' + detail + ')' : '');
+      document.getElementById('list').appendChild(li);
+    }
+    function busyWait(ms) { const e = performance.now() + ms; while (performance.now() < e) {} }
+
+    Input.resetBindings();
+    Input.releaseAll();
+    await frames(100);
+
+    // 1. Bouncing press: press, release, press within a few ms counts as one press
+    Input.resetCounts();
+    down('Space'); busyWait(1); up('Space'); busyWait(1); down('Space'); busyWait(1); up('Space'); busyWait(1); down('Space');
+    let pf = await frames(150, 'Space');
+    up('Space');
+    pf += await frames(150, 'Space');
+    check('Bouncing press counts as one press', Input.count('Space') === 1 && pf === 1, 'count ' + Input.count('Space') + ', frames ' + pf);
+    check('Key is let go after release', !Input.codeHeld('Space'));
+
+    // 2. Bouncing release: release, press, release within a few ms
+    Input.resetCounts();
+    down('KeyZ');
+    await frames(100);
+    up('KeyZ'); busyWait(1); down('KeyZ'); busyWait(1); up('KeyZ'); busyWait(1); down('KeyZ'); busyWait(1); up('KeyZ');
+    await frames(150);
+    check('Bouncing release adds no extra press', Input.count('KeyZ') === 1 && !Input.codeHeld('KeyZ'), 'count ' + Input.count('KeyZ'));
+
+    // 3. Quick tap that bounces and is all over in 3 ms
+    Input.resetCounts();
+    down('KeyX'); busyWait(1); up('KeyX'); busyWait(1); down('KeyX'); busyWait(1); up('KeyX');
+    const tf = await frames(150, 'KeyX');
+    check('Very short bouncing tap still counts once', Input.count('KeyX') === 1 && tf === 1 && !Input.codeHeld('KeyX'), 'count ' + Input.count('KeyX') + ', frames ' + tf);
+
+    // 4. Browser key repeat is ignored
+    Input.resetCounts();
+    down('Space');
+    for (let i = 0; i < 6; i++) { down('Space', true); await sleep(10); }
+    await frames(80);
+    up('Space');
+    await frames(80);
+    check('Held key with auto repeat counts once', Input.count('Space') === 1, 'count ' + Input.count('Space'));
+
+    // 5. Ten separate taps count as ten
+    Input.resetCounts();
+    for (let i = 0; i < 10; i++) { down('Digit1'); busyWait(1); up('Digit1'); busyWait(1); down('Digit1'); await sleep(60); up('Digit1'); await sleep(60); }
+    await frames(80);
+    check('Ten taps count as ten', Input.count('Digit1') === 10, 'count ' + Input.count('Digit1'));
+
+    // 6. Diagonal reads as two arrows
+    down('ArrowUp'); down('ArrowRight');
+    await frames(60);
+    check('Diagonal reads as two arrows', Input.held('up') && Input.held('right'));
+
+    // 7. Losing focus lets go of every key
+    down('ArrowLeft'); down('Space');
+    await frames(60);
+    window.dispatchEvent(new Event('blur'));
+    await frames(60);
+    const anyHeld = ['ArrowUp', 'ArrowRight', 'ArrowLeft', 'Space'].some(c => Input.codeHeld(c));
+    check('Blur releases all keys', !anyHeld);
+    up('ArrowUp'); up('ArrowRight'); up('ArrowLeft'); up('Space');
+    await frames(60);
+
+    // 8. Menus: one tap moves one spot, holding repeats after a short pause
+    let moves = 0;
+    down('ArrowDown');
+    for (let i = 0; i < 6; i++) { Input.update(1 / 60); moves += Input.menuMove() ? 1 : 0; await sleep(16); }
+    up('ArrowDown');
+    await frames(80);
+    check('One stick tap moves one spot', moves === 1, 'moves ' + moves);
+    moves = 0;
+    down('ArrowDown');
+    for (let i = 0; i < 60; i++) { Input.update(1 / 60); moves += Input.menuMove() ? 1 : 0; await sleep(16); }
+    up('ArrowDown');
+    await frames(80);
+    check('Holding the stick repeats steadily', moves >= 4 && moves <= 8, 'moves in 1 second: ' + moves);
+
+    // 9. Changing a button, and Escape can never be changed
+    Input.setBinding('jump', 'KeyC');
+    const changed = Input.binding('jump') === 'KeyC';
+    const escBlocked = Input.setBinding('feed', 'Escape') === false && Input.binding('feed') === 'KeyZ';
+    Input.resetBindings();
+    check('A button can get a new job', changed);
+    check('Escape can never be changed', escBlocked);
+    check('Reset to normal puts Space back on Jump', Input.binding('jump') === 'Space');
+    check('Green button (2) is Go fast', Input.binding('gallop') === 'Digit2');
+
+    // 10. Game keys do not scroll the page
+    const e = new KeyboardEvent('keydown', { code: 'ArrowDown', cancelable: true });
+    window.dispatchEvent(e);
+    up('ArrowDown');
+    check('Arrow keys do not scroll the page', e.defaultPrevented);
+    await frames(80);
+
+    const failed = results.filter(r => !r.ok).length;
+    document.getElementById('status').textContent = failed ? failed + ' test(s) failed' : 'All ' + results.length + ' tests passed';
+    window.__results = results;
+  })();
+  </script>
+</body>
+</html>

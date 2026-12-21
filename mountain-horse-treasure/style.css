@@ -1,0 +1,102 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #87c3ea;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+canvas {
+  display: block;
+  outline: none;
+  width: 100vw;
+  height: 100vh;
+}
+
+#touch {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 24px 24px;
+  pointer-events: none;
+}
+
+body.touching #touch {
+  display: flex;
+}
+
+.pad {
+  display: flex;
+  gap: 18px;
+  align-items: flex-end;
+}
+
+.tbtn {
+  pointer-events: auto;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  background: rgba(60, 40, 20, 0.45);
+  color: #fff;
+  font-size: 34px;
+  line-height: 1;
+  touch-action: none;
+}
+
+.tbtn.big {
+  width: 110px;
+  height: 110px;
+  font-size: 44px;
+  background: rgba(226, 56, 47, 0.85);
+}
+
+.tbtn.feed {
+  align-self: flex-end;
+  background: rgba(47, 111, 226, 0.85);
+}
+
+.tbtn.gallop {
+  align-self: flex-end;
+  background: rgba(31, 181, 168, 0.85);
+  font-size: 44px;
+}
+
+.tbtn.down {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Free play: up and down buttons to ride off the trail, and the blue button digs */
+.updown {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+body.free .updown {
+  display: flex;
+}
+.tbtn.small {
+  width: 66px;
+  height: 66px;
+  font-size: 26px;
+}
+.digword {
+  display: none;
+  font-size: 24px;
+  font-weight: bold;
+}
+body.free .tbtn.feed svg {
+  display: none;
+}
+body.free .digword {
+  display: inline;
+}
