@@ -13,7 +13,7 @@ Open `index.html` in a browser to play.
 - Opening: first time only, a 5 second horse ride. Then a cute chest drops in; red button opens it and the logo pops out; red button again for the menu. Add ?nointro to the address to skip (for testing).
 - Start menu: Play, Race (race 3 CPU horses, pick how fast they are), Free play (explore a flower meadow and dig for treasure, no stamina), Controls
 - Free play: stick up and down rides off the trail into the grass. Blue button (Z) digs up treasure.
-- 6 hearts in every mode.
+- 4 hearts in every mode.
 - White Player button (Enter): start or pause
 - White Coin button (Escape): back or pause
 - On an iPad: use the buttons on the screen

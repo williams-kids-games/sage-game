@@ -121,7 +121,7 @@
   // Sage's Free play: just ride around a meadow of grass. No mountains, nothing in the way.
   const FREE_STAGE = STAGES.length;
   STAGES.push({ name: 'Free play', intro: 'Free play! Explore and dig up treasure. No stamina here.', len: 6000, seed: 0, steep: 0.5, heartChests: [], chests: [], rocks: [], free: true });
-  const START_LIVES = 6; // Sage: 6 hearts everywhere
+  const START_LIVES = 4; // Sage: 4 hearts everywhere (was 6)
   // Sage's idea: pick how hard it is. ride = how far a full horse can go before it is tired out.
   const LEVELS = [
     { name: 'Easy', ride: 3200, start: 2, bonus: 1, rocks: [], tip: 'Lots of carrots. Your horse gets tired slowly.' },
@@ -2830,16 +2830,18 @@
     const words = 'MOUNTAIN HORSE';
     ctx.font = `bold ${26 * k}px Georgia, 'Times New Roman', serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const total = ctx.measureText(words).width * 1.12;
+    // letters sit on the middle line of the ribbon and turn with it, centered exactly
+    const gap = 2.5 * k;
+    const widths = [...words].map(ch => ctx.measureText(ch).width);
+    const total = widths.reduce((a, w) => a + w, 0) + gap * (words.length - 1);
     let xx = -total / 2;
-    for (const ch of words) {
-      const cw = ctx.measureText(ch).width * 1.12;
-      const px = xx + cw / 2, u = px / (180 * k);
-      const py = -8 * k - 24 * k * (1 - u * u);
-      ctx.save(); ctx.translate(px, py); ctx.rotate(-u * 0.32);
-      ctx.fillStyle = '#fff3d6'; ctx.fillText(ch, 0, 0);
+    for (let i = 0; i < words.length; i++) {
+      const px = xx + widths[i] / 2, u = px / (180 * k);
+      const py = -7 * k - 16 * k * (1 - u * u) + 1.5 * k; // the ribbon's middle line
+      ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan(32 * u / 180));
+      ctx.fillStyle = '#fff3d6'; ctx.fillText(words[i], 0, 0);
       ctx.restore();
-      xx += cw;
+      xx += widths[i] + gap;
     }
     // TREASURE in big gold letters that bounce one after another
     const big = 'TREASURE';

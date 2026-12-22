@@ -266,3 +266,17 @@
 - When it opens, the chest smiles, light shines out, coins, gems, hearts and stars fly everywhere, and the logo rises up out of the chest.
 - Press the red button again to get to the start menu. The start menu shows the ribbon and gold TREASURE letters too.
 - After the first time, the horse ride is skipped and the chest comes right away.
+
+## December 22, 2026: Fixing the logo, and 4 hearts
+
+**What Sage asked for, in her words:**
+
+> I want to fix the logo. The words are off-center, and they are crooked on the ribbon. Four hearts, four hearts only.
+
+**Choices Sage made:**
+- The ribbon words should be centered and straight.
+- 4 hearts, not 6.
+
+**What got built:**
+- MOUNTAIN HORSE now sits right in the middle of the ribbon, and each letter follows the ribbon's curve, so the words aren't crooked anymore.
+- You get 4 hearts now in every mode.
